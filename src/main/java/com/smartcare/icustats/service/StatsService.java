@@ -364,10 +364,12 @@ public class StatsService {
 
     /**
      * Original Node.js: getEcmoPatients(startDate, endDate, department)
+     * 口径变更：医嘱判断为"体外人工膜肺（ECMO）安装术"（精确）或模糊包含"ECMO治疗"，两者满足其一即命中；
+     * 撤销医嘱 status=作废 已被 buildOrderFilter 排除。
      */
     private List<Document> getEcmoPatients(Date startDate, Date endDate, String department) {
         Document orderFilter = buildOrderFilter(new Document("orderTime", new Document("$gte", startDate).append("$lte", endDate)));
-        orderFilter.append("orderName", "体外人工膜肺（ECMO）安装术");
+        orderFilter.append("orderName", Pattern.compile("体外人工膜肺（ECMO）安装术|ECMO治疗"));
 
         Query orderQuery = new BasicQuery(orderFilter);
         orderQuery.fields().include("mrn").include("orderTime");
